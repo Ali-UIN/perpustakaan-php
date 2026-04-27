@@ -1,0 +1,137 @@
+-- Query Tugas Database Perpustakaan
+-- Menggunakan tabel: buku
+
+USE perpustakaan;
+
+-- =========================
+-- Statistik Buku (5 query)
+-- =========================
+
+-- 1. Total buku seluruhnya
+SELECT COUNT(*) AS total_buku
+FROM buku
+WHERE is_deleted = 0;
+
+-- 2. Total nilai inventaris (sum harga x stok)
+SELECT SUM(harga * stok) AS total_nilai_inventaris
+FROM buku
+WHERE is_deleted = 0;
+
+-- 3. Rata-rata harga buku
+SELECT AVG(harga) AS rata_rata_harga_buku
+FROM buku
+WHERE is_deleted = 0;
+
+-- 4. Buku termahal (judul dan harga)
+SELECT judul, harga
+FROM buku
+WHERE is_deleted = 0
+ORDER BY harga DESC, judul ASC
+LIMIT 1;
+
+-- 5. Buku dengan stok terbanyak
+SELECT judul, stok
+FROM buku
+WHERE is_deleted = 0
+ORDER BY stok DESC, judul ASC
+LIMIT 1;
+
+-- =========================
+-- Filter dan Pencarian (5 query)
+-- =========================
+
+-- 6. Semua buku kategori Programming yang harga < 100.000
+SELECT *
+FROM buku
+WHERE is_deleted = 0
+  AND kategori = 'Programming'
+  AND harga < 100000;
+
+-- 7. Buku yang judulnya mengandung kata PHP atau MySQL
+SELECT *
+FROM buku
+WHERE is_deleted = 0
+  AND (judul LIKE '%PHP%' OR judul LIKE '%MySQL%');
+
+-- 8. Buku yang terbit tahun 2024
+SELECT *
+FROM buku
+WHERE is_deleted = 0
+  AND tahun_terbit = 2024;
+
+-- 9. Buku yang stoknya antara 5-10
+SELECT *
+FROM buku
+WHERE is_deleted = 0
+  AND stok BETWEEN 5 AND 10;
+
+-- 10. Buku yang pengarangnya Budi Raharjo
+SELECT *
+FROM buku
+WHERE is_deleted = 0
+  AND pengarang = 'Budi Raharjo';
+
+-- =========================
+-- Grouping dan Agregasi (3 query)
+-- =========================
+
+-- 11. Jumlah buku per kategori dan total stok per kategori
+SELECT
+    kategori,
+    COUNT(*) AS jumlah_buku,
+    SUM(stok) AS total_stok
+FROM buku
+WHERE is_deleted = 0
+GROUP BY kategori;
+
+-- 12. Rata-rata harga per kategori
+SELECT
+    kategori,
+    AVG(harga) AS rata_rata_harga
+FROM buku
+WHERE is_deleted = 0
+GROUP BY kategori;
+
+-- 13. Kategori dengan total nilai inventaris terbesar
+SELECT
+    kategori,
+    SUM(harga * stok) AS total_nilai_inventaris
+FROM buku
+WHERE is_deleted = 0
+GROUP BY kategori
+ORDER BY total_nilai_inventaris DESC
+LIMIT 1;
+
+-- =========================
+-- Update Data (2 query)
+-- =========================
+
+-- 14. Naikkan harga semua buku kategori Programming sebesar 5%
+UPDATE buku
+SET harga = ROUND(harga * 1.05, 2)
+WHERE kategori = 'Programming'
+  AND is_deleted = 0;
+
+-- 15. Tambah stok 10 untuk semua buku yang stoknya < 5
+UPDATE buku
+SET stok = stok + 10
+WHERE stok < 5
+  AND is_deleted = 0;
+
+-- =========================
+-- Laporan Khusus (2 query)
+-- =========================
+
+-- 16. Daftar buku yang perlu restocking (stok < 5)
+SELECT *
+FROM buku
+WHERE is_deleted = 0
+  AND stok < 5
+ORDER BY stok ASC, judul ASC;
+
+-- 17. Top 5 buku termahal
+SELECT judul, harga, kategori, pengarang, stok
+FROM buku
+WHERE is_deleted = 0
+ORDER BY harga DESC, judul ASC
+LIMIT 5;
